@@ -1,15 +1,20 @@
 #include <iostream>
 #include <memory>
+#include <string>
 #include <vector>
+#include <thread>
+#include <stdexcept>
 #include "include/User.hpp"
 #include "include/Listing.hpp"
 #include "include/HashTable.hpp"
 #include "include/Validator.hpp"
 #include "include/BarterGraph.hpp"
 #include "include/SearchSort.hpp"
+#include "include/Security.hpp"
+#include "include/Escrow.hpp"
 
 int main() {
-    std::cout << "=== Barter & Trade: Phase 2 Test ===" << std::endl;
+    std::cout << "=== Barter & Trade: Phase 2 & 3 Test ===" << std::endl;
 
     // 1. Regex Validation Checks
     std::cout << "\n--- Regex Validation ---" << std::endl;
@@ -24,7 +29,8 @@ int main() {
     HashTable<std::string, User> userTable;
     HashTable<std::string, std::unique_ptr<Listing>> listingTable;
 
-    userTable.insert("U001", User("U001", "Alice123", "hash_alice", 150.00));
+    std::string aliceHash = Security::hashWithSalt("AlicePass123", "salt_U001");
+    userTable.insert("U001", User("U001", "Alice123", aliceHash, 150.00));
     userTable.insert("U002", User("U002", "BobTrades", "hash_bob", 200.00));
     userTable.insert("U003", User("U003", "CaraSwap", "hash_cara", 90.00));
 
@@ -80,6 +86,50 @@ int main() {
             }
         }
         std::cout << "\n";
+    }
+
+    // 5. Security: Salted Password Check & Symmetric Cipher
+    std::cout << "\n--- Security: Salted Hash & Cipher ---" << std::endl;
+    User* alicePtr = userTable.search("U001");
+    if (alicePtr) {
+        bool validLogin = alicePtr->verifyPassword(Security::hashWithSalt("AlicePass123", "salt_U001"));
+        std::cout << "Alice password verified? " << (validLogin ? "Yes" : "No") << "\n";
+    }
+
+    std::string address = "450 Pine St, Longview, TX";
+    std::string cipherKey = "BarterSecretKey";
+    std::string cipherText = Security::xorCipher(address, cipherKey);
+    std::string plainText = Security::xorCipher(cipherText, cipherKey);
+    std::cout << "Decrypted address matches? " << (plainText == address ? "Yes" : "No") << "\n";
+
+    // 6. Concurrency: Two Buyers Racing on Listing L001
+    std::cout << "\n--- Concurrency: Escrow Lock Race on L001 ---" << std::endl;
+    EscrowManager escrowMgr;
+
+    auto tryLockListing = [&](const std::string& escrowId, const std::string& buyerId) {
+        try {
+            escrowMgr.createEscrow(escrowId, "L001", buyerId, "U001", 75.00, "USD");
+            std::cout << buyerId << " locked L001 into escrow " << escrowId << ".\n";
+        } catch (const std::exception& ex) {
+            std::cout << buyerId << " rejected: " << ex.what() << "\n";
+        }
+    };
+
+    std::thread buyerThread1(tryLockListing, "E001", "U002");
+    std::thread buyerThread2(tryLockListing, "E002", "U003");
+    buyerThread1.join();
+    buyerThread2.join();
+
+    // 7. Escrow State Machine Flow
+    std::cout << "\n--- Escrow State Machine Progression ---" << std::endl;
+    try {
+        escrowMgr.markShipped("E001", "1Z999AA10123456784");
+        escrowMgr.confirmDelivery("E001");
+        double payout = escrowMgr.releaseFunds("E001");
+        std::cout << "Released $" << payout << " for E001.\n";
+        escrowMgr.displayEscrow("E001");
+    } catch (const std::exception& ex) {
+        std::cout << "Escrow error: " << ex.what() << "\n";
     }
 
     return 0;
