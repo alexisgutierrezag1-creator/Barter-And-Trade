@@ -107,12 +107,15 @@ int main() {
     // 6. Concurrency: Two Buyers Racing on Listing L001
     std::cout << "\n--- Concurrency: Escrow Lock Race on L001 ---" << std::endl;
     EscrowManager escrowMgr;
+    std::mutex logMutex;
 
     auto tryLockListing = [&](const std::string& escrowId, const std::string& buyerId) {
         try {
             escrowMgr.createEscrow(escrowId, "L001", buyerId, "U001", 75.00, "USD");
+            std::lock_guard<std::mutex> lock(logMutex);
             std::cout << buyerId << " locked L001 into escrow " << escrowId << ".\n";
         } catch (const std::exception& ex) {
+            std::lock_guard<std::mutex> lock(logMutex);
             std::cout << buyerId << " rejected: " << ex.what() << "\n";
         }
     };

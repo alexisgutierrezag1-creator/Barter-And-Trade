@@ -31,6 +31,11 @@ public:
         const std::string& filepath,
         const std::vector<const Listing*>& listings
     );
+    
+    // Loads listings back from a saved snapshot file
+    static std::vector<std::unique_ptr<Listing>> loadListings(
+        const std::string& filepath
+    );
 };
 
 #endif

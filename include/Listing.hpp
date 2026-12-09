@@ -51,4 +51,24 @@ public:
     void displayDetails() const override;
 };
 
+// Derived Class: Hybrid Listing (Sale + Barter)
+class HybridListing : public Listing {
+private:
+    std::string acceptedCurrency;
+    std::string desiredItemDescription;
+
+public:
+    HybridListing(
+        std::string id,
+        std::string owner,
+        std::string t,
+        std::string desc,
+        double val,
+        std::string currency,
+        std::string desired
+    );
+    ListingType getType() const override;
+    void displayDetails() const override;
+};
+
 #endif

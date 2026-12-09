@@ -101,3 +101,47 @@ void Storage::saveListings(
                 << (item->getIsActive() ? "ACTIVE" : "CLOSED") << "\n";
     }
 }
+
+std::vector<std::unique_ptr<Listing>> Storage::loadListings(const std::string& filepath) {
+    std::ifstream inFile(filepath);
+    if (!inFile.is_open()) {
+        throw std::runtime_error("Failed to open listings file for reading: " + filepath);
+    }
+
+    std::vector<std::unique_ptr<Listing>> loaded;
+    std::string line;
+
+    while (std::getline(inFile, line)) {
+        if (line.empty()) {
+            continue;
+        }
+
+        std::istringstream ss(line);
+        std::string typeTag, id, valStr, statusStr;
+        if (!std::getline(ss, typeTag, '|') ||
+            !std::getline(ss, id, '|') ||
+            !std::getline(ss, valStr, '|') ||
+            !std::getline(ss, statusStr, '|')) {
+            throw std::runtime_error("Malformed listing record in snapshot.");
+        }
+
+        double val = std::stod(valStr);
+        std::unique_ptr<Listing> item;
+        if (typeTag == "BARTER") {
+            item = std::make_unique<BarterListing>(
+                id, "RESTORED", id, "Restored barter listing", val, "Open to offers"
+            );
+        } else {
+            item = std::make_unique<SaleListing>(
+                id, "RESTORED", id, "Restored sale listing", val, "USD"
+            );
+        }
+
+        if (statusStr == "CLOSED") {
+            item->closeListing();
+        }
+        loaded.push_back(std::move(item));
+    }
+
+    return loaded;
+}

@@ -49,3 +49,27 @@ void BarterListing::displayDetails() const {
               << "Looking For: " << desiredItemDescription << "\n"
               << "Owner ID: " << ownerId << "\n";
 }
+
+// Hybrid Listing Implementation
+HybridListing::HybridListing(
+    std::string id,
+    std::string owner,
+    std::string t,
+    std::string desc,
+    double val,
+    std::string currency,
+    std::string desired
+) : Listing(id, owner, t, desc, val),
+    acceptedCurrency(currency),
+    desiredItemDescription(desired) {}
+
+ListingType HybridListing::getType() const {
+    return ListingType::HYBRID;
+}
+
+void HybridListing::displayDetails() const {
+    std::cout << "[HYBRID] " << title << " - $" << valuation << " " << acceptedCurrency << "\n"
+              << "Description: " << description << "\n"
+              << "Also Open to Barter For: " << desiredItemDescription << "\n"
+              << "Owner ID: " << ownerId << "\n";
+}
