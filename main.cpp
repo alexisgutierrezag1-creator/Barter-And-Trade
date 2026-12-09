@@ -119,11 +119,13 @@ int main() {
     std::cout << "\n--- Concurrency: Escrow Lock Race on L001 ---" << std::endl;
     EscrowManager escrowMgr;
     std::mutex logMutex;
+    std::string winningEscrowId;
 
     auto tryLockListing = [&](const std::string& escrowId, const std::string& buyerId) {
         try {
             escrowMgr.createEscrow(escrowId, "L001", buyerId, "U001", 75.00, "USD");
             std::lock_guard<std::mutex> lock(logMutex);
+            winningEscrowId = escrowId;
             std::cout << buyerId << " locked L001 into escrow " << escrowId << ".\n";
         } catch (const std::exception& ex) {
             std::lock_guard<std::mutex> lock(logMutex);
@@ -139,11 +141,11 @@ int main() {
     // 7. Escrow State Machine Flow & Dispute Resolution
     std::cout << "\n--- Escrow State Machine Progression ---" << std::endl;
     try {
-        escrowMgr.markShipped("E001", "1Z999AA10123456784");
-        escrowMgr.confirmDelivery("E001");
-        double payout = escrowMgr.releaseFunds("E001");
-        std::cout << "Released $" << payout << " for E001.\n";
-        escrowMgr.displayEscrow("E001");
+        escrowMgr.markShipped(winningEscrowId, "1Z999AA10123456784");
+        escrowMgr.confirmDelivery(winningEscrowId);
+        double payout = escrowMgr.releaseFunds(winningEscrowId);
+        std::cout << "Released $" << payout << " for " << winningEscrowId << ".\n";
+        escrowMgr.displayEscrow(winningEscrowId);
 
         // Dispute & refund path on a second escrow
         escrowMgr.createEscrow("E003", "L004", "U002", "U003", 120.00, "USD");
