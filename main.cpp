@@ -12,9 +12,11 @@
 #include "include/SearchSort.hpp"
 #include "include/Security.hpp"
 #include "include/Escrow.hpp"
+#include "include/Storage.hpp"
+#include "include/Benchmark.hpp"
 
 int main() {
-    std::cout << "=== Barter & Trade: Phase 2 & 3 Test ===" << std::endl;
+    std::cout << "=== Barter & Trade: Phase 2, 3 & 4 Test ===" << std::endl;
 
     // 1. Regex Validation Checks
     std::cout << "\n--- Regex Validation ---" << std::endl;
@@ -131,6 +133,33 @@ int main() {
     } catch (const std::exception& ex) {
         std::cout << "Escrow error: " << ex.what() << "\n";
     }
+
+    // 8. Encrypted File Persistence
+    std::cout << "\n--- Persistence: Encrypted Save & Load ---" << std::endl;
+    try {
+        std::vector<User> usersToSave = {
+            User("U001", "Alice123", aliceHash, 150.00),
+            User("U002", "BobTrades", "hash_bob", 200.00),
+            User("U003", "CaraSwap", "hash_cara", 90.00)
+        };
+        Storage::saveUsersEncrypted("users_encrypted.dat", usersToSave, cipherKey);
+
+        std::vector<User> restoredUsers = Storage::loadUsersEncrypted("users_encrypted.dat", cipherKey);
+        std::cout << "Restored " << restoredUsers.size() << " users from encrypted disk storage:\n";
+        for (const auto& u : restoredUsers) {
+            std::cout << "  " << u.getUserId() << " | " << u.getUsername()
+                      << " | $" << u.getWalletBalance() << "\n";
+        }
+
+        std::vector<const Listing*> constListings(sortableListings.begin(), sortableListings.end());
+        Storage::saveListings("listings_snapshot.dat", constListings);
+        std::cout << "Saved " << constListings.size() << " listings to listings_snapshot.dat.\n";
+    } catch (const std::exception& ex) {
+        std::cout << "Storage error: " << ex.what() << "\n";
+    }
+
+    // 9. Empirical Performance Benchmark (N = 100; 10,000; 100,000)
+    Benchmark::runScalingSuite({100, 10000, 100000});
 
     return 0;
 }
