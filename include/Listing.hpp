@@ -1,3 +1,8 @@
+/*
+ * File: include/Listing.hpp
+ * Responsibility: Base Listing with SaleListing and BarterListing subclasses
+ * Complexity: O(1) field access and polymorphic display.
+ */
 #ifndef LISTING_HPP
 #define LISTING_HPP
 

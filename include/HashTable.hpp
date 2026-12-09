@@ -1,3 +1,8 @@
+/*
+ * File: include/HashTable.hpp
+ * Responsibility: Separate-chaining hash map with dynamic rehashing
+ * Complexity: O(1) average insert/search/delete; O(n) worst-case on collisions or rehash; space O(n)
+ */
 #ifndef HASHTABLE_HPP
 #define HASHTABLE_HPP
 

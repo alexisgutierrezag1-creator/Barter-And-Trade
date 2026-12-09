@@ -1,3 +1,8 @@
+/*
+ * File: src/Storage.cpp
+ * Responsibility: Hex-encoded encrypted user persistence and listing snapshot save/load
+ * Complexity: O(n * m) file serialization/deserialization
+ */
 #include "../include/Storage.hpp"
 #include "../include/Security.hpp"
 #include <fstream>

@@ -1,3 +1,8 @@
+/*
+ * File: include/BarterGraph.hpp
+ * Responsibility: Directed want graph and DFS cycle detector
+ * Complexity: time O(V + E) per search path (up to cycle enumeration on dense graphs); space O(V + E)
+ */
 #ifndef BARTERGRAPH_HPP
 #define BARTERGRAPH_HPP
 

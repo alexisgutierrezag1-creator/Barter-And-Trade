@@ -1,3 +1,8 @@
+/*
+ * File: src/Escrow.cpp
+ * Responsibility: Implements EscrowManager transitions, dispute resolution, and mutex guards.
+ * Complexity: O(1) average hash map/set operations; space O(E + L) for escrows and locks.
+ */
 #include "../include/Escrow.hpp"
 #include "../include/Validator.hpp"
 #include "../include/Security.hpp"
@@ -121,6 +126,38 @@ void EscrowManager::openDispute(const std::string& escrowId) {
     }
 
     it->second.state = EscrowState::DISPUTED;
+}
+
+double EscrowManager::resolveDisputeRelease(const std::string& escrowId) {
+    std::lock_guard<std::mutex> lock(escrowMutex);
+
+    auto it = records.find(escrowId);
+    if (it == records.end()) {
+        throw std::runtime_error("Escrow record not found: " + escrowId);
+    }
+    if (it->second.state != EscrowState::DISPUTED) {
+        throw std::runtime_error("Escrow must be in DISPUTED state to resolve by release.");
+    }
+
+    it->second.state = EscrowState::FUNDS_RELEASED;
+    lockedListings.erase(it->second.listingId);
+    return it->second.amount;
+}
+
+double EscrowManager::resolveDisputeRefund(const std::string& escrowId) {
+    std::lock_guard<std::mutex> lock(escrowMutex);
+
+    auto it = records.find(escrowId);
+    if (it == records.end()) {
+        throw std::runtime_error("Escrow record not found: " + escrowId);
+    }
+    if (it->second.state != EscrowState::DISPUTED) {
+        throw std::runtime_error("Escrow must be in DISPUTED state to resolve by refund.");
+    }
+
+    it->second.state = EscrowState::FUNDS_HELD;
+    lockedListings.erase(it->second.listingId);
+    return it->second.amount;
 }
 
 void EscrowManager::displayEscrow(const std::string& escrowId) const {

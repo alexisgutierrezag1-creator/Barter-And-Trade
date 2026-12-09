@@ -1,3 +1,8 @@
+/*
+ * File: include/User.hpp
+ * Responsibility: User identity, salted hash check, and wallet balance updates
+ * Complexity: O(1) field access and balance mutations
+ */
 #ifndef USER_HPP
 #define USER_HPP
 

@@ -1,3 +1,8 @@
+/*
+ * File: include/SearchSort.hpp
+ * Responsibility: Merge Sort and Binary Search over item valuations
+ * Complexity: Merge Sort O(n \log n) time / O(n) auxiliary space; Binary Search O(\log n) time / O(1) space
+ */
 #ifndef SEARCHSORT_HPP
 #define SEARCHSORT_HPP
 

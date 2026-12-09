@@ -1,3 +1,8 @@
+/*
+ * File: src/Validator.cpp
+ * Responsibility: <regex> validation for currency codes, tracking numbers, and IDs
+ * Complexity: O(k) where k is input string length
+ */
 #include "../include/Validator.hpp"
 #include <regex>
 

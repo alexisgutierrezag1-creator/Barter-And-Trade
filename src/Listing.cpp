@@ -1,3 +1,8 @@
+/*
+ * File: src/Listing.cpp
+ * Responsibility: Base Listing with SaleListing and BarterListing subclasses
+ * Complexity: O(1) field access and polymorphic display.
+ */
 #include "../include/Listing.hpp"
 #include <iostream>
 

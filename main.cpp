@@ -1,8 +1,14 @@
+/*
+ * File: main.cpp
+ * Responsibility: Integration test and CLI demonstration driver for Barter & Trade.
+ * Complexity: Orchestrates O(1) hash lookups, O(n log n) Merge Sort, O(log n) Binary Search, and DFS cycle detection.
+ */
 #include <iostream>
 #include <memory>
 #include <string>
 #include <vector>
 #include <thread>
+#include <mutex>
 #include <stdexcept>
 #include "include/User.hpp"
 #include "include/Listing.hpp"
@@ -49,7 +55,7 @@ int main() {
         "L004", "U003", "Studio Microphone", "Condenser mic with boom arm.", 120.00, "USD"
     ));
 
-    // 3. Merge Sort & Binary Search by Valuation
+    // 3. Merge Sort & Binary Search by Valuation (with bounds check)
     std::vector<Listing*> sortableListings;
     std::string ids[] = {"L001", "L002", "L003", "L004"};
     for (const auto& id : ids) {
@@ -68,7 +74,12 @@ int main() {
 
     double targetPrice = 120.00;
     int foundIdx = SearchSort::binarySearchByValuation(sortableListings, targetPrice);
-    std::cout << "Binary search for $" << targetPrice << " -> index: " << foundIdx << "\n";
+    if (foundIdx != -1) {
+        std::cout << "Binary search for $" << targetPrice << " -> index: " << foundIdx
+                  << " (" << sortableListings[foundIdx]->getListingId() << ")\n";
+    } else {
+        std::cout << "Binary search for $" << targetPrice << " -> not found.\n";
+    }
 
     // 4. Barter Graph & DFS Trade Cycle Detection
     BarterGraph barterGraph;
@@ -125,7 +136,7 @@ int main() {
     buyerThread1.join();
     buyerThread2.join();
 
-    // 7. Escrow State Machine Flow
+    // 7. Escrow State Machine Flow & Dispute Resolution
     std::cout << "\n--- Escrow State Machine Progression ---" << std::endl;
     try {
         escrowMgr.markShipped("E001", "1Z999AA10123456784");
@@ -133,6 +144,12 @@ int main() {
         double payout = escrowMgr.releaseFunds("E001");
         std::cout << "Released $" << payout << " for E001.\n";
         escrowMgr.displayEscrow("E001");
+
+        // Dispute & refund path on a second escrow
+        escrowMgr.createEscrow("E003", "L004", "U002", "U003", 120.00, "USD");
+        escrowMgr.openDispute("E003");
+        double refunded = escrowMgr.resolveDisputeRefund("E003");
+        std::cout << "Dispute on E003 resolved with $" << refunded << " refund to buyer U002.\n";
     } catch (const std::exception& ex) {
         std::cout << "Escrow error: " << ex.what() << "\n";
     }
@@ -156,7 +173,8 @@ int main() {
 
         std::vector<const Listing*> constListings(sortableListings.begin(), sortableListings.end());
         Storage::saveListings("listings_snapshot.dat", constListings);
-        std::cout << "Saved " << constListings.size() << " listings to listings_snapshot.dat.\n";
+        auto loadedListings = Storage::loadListings("listings_snapshot.dat");
+        std::cout << "Saved and reloaded " << loadedListings.size() << " listings from listings_snapshot.dat.\n";
     } catch (const std::exception& ex) {
         std::cout << "Storage error: " << ex.what() << "\n";
     }

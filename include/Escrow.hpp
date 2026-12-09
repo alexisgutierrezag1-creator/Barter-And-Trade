@@ -1,3 +1,8 @@
+/*
+ * File: include/Escrow.hpp
+ * Responsibility: Thread-safe escrow state machine for Barter & Trade transactions.
+ * Complexity: O(1) average per state transition/lookup; O(1) lock contention scope.
+ */
 #ifndef ESCROW_HPP
 #define ESCROW_HPP
 
@@ -54,8 +59,14 @@ public:
     // Releases funds from DELIVERED -> FUNDS_RELEASED and unlocks the listing
     double releaseFunds(const std::string& escrowId);
 
-    // Flags a transaction as DISPUTED
+    // Flags an active/in-flight escrow as DISPUTED
     void openDispute(const std::string& escrowId);
+
+    // Resolves a DISPUTED escrow by releasing funds to seller and unlocking listing
+    double resolveDisputeRelease(const std::string& escrowId);
+
+    // Resolves a DISPUTED escrow by refunding buyer and unlocking listing
+    double resolveDisputeRefund(const std::string& escrowId);
 
     void displayEscrow(const std::string& escrowId) const;
 };

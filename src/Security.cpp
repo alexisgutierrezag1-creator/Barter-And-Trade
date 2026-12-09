@@ -1,3 +1,8 @@
+/*
+ * File: src/Security.cpp
+ * Responsibility: Salted 64-bit hash and rolling-key XOR cipher
+ * Complexity: O(m) time / O(m) output space where m is byte length
+ */
 #include "../include/Security.hpp"
 #include <sstream>
 #include <iomanip>

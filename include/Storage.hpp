@@ -1,3 +1,8 @@
+/*
+ * File: include/Storage.hpp
+ * Responsibility: Hex-encoded encrypted user persistence and listing snapshot save/load
+ * Complexity: O(n * m) file serialization/deserialization
+ */
 #ifndef STORAGE_HPP
 #define STORAGE_HPP
 

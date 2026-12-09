@@ -1,3 +1,8 @@
+/*
+ * File: include/Security.hpp
+ * Responsibility: Salted 64-bit hash and rolling-key XOR cipher
+ * Complexity: O(m) time / O(m) output space where m is byte length
+ */
 #ifndef SECURITY_HPP
 #define SECURITY_HPP
 
